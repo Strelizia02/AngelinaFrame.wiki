@@ -154,6 +154,8 @@ SpringBoot配置文件的优先级：**jar同目录下的配置文件 > jar内�
 
 # 2 全部API
 
+_**一句话使用(以群聊的回复方法为例)：下载源码 -> 在service目录下新建一个你自己的业务XxxService.java -> Class加上@Service注解 -> 创建一个xxx方法实现你的业务逻辑 -> xxx方法返回类型为ReplayInfo，参数是MessageInfo -> xxx方法前加上@AngelinaGroup注解 -> 补充KeyWords触发关键字 -> Over。**_
+
 ## 2.0 消息封装Modle
 
 ### 2.0.1 接受消息封装
@@ -191,8 +193,6 @@ SpringBoot配置文件的优先级：**jar同目录下的配置文件 > jar内�
 
 #### 2.0.2.2 发送私聊消息
 ## 2.1 群聊API
-
-_**一句话使用：下载源码 -> 在service目录下新建一个你自己的业务XxxService.java -> Class加上@Service注解 -> 创建一个xxx方法实现你的业务逻辑 -> xxx方法返回类型为ReplayInfo，参数是MessageInfo -> xxx方法前加上@AngelinaGroup注解 -> 补充KeyWords触发关键字 -> Over。**_
 
 ```java
 @Service
