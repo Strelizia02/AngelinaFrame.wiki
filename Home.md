@@ -100,23 +100,125 @@ Bot1：早安，Bot2
 
 漏洞案例：相信用户输入导致的漏洞，java史上最大漏洞，log4j的jndi注入。
 
-# 1 使用方式
+# 1 启动方式
+
 ## 1.1 配置文件
+
+SpringBoot配置文件的优先级：**jar同目录下的配置文件 > jar内部的配置文件**，因此可以将源码中配置文件拷出，放置在jar同目录下，根据实际情况灵活配置，重启jar即可重新加载配置文件。
+
+### 1.1.0 yml
+
+配置文件采用yml格式，yml配置文件严格要求缩进：
+
+* 子分类必须要比父分类缩进2个半角空格
+
+* 字段名和字段值必须使用一个半角冒号和一个半角空格分割
+
+* 复杂字符串最好使用单引号引用，存在特殊字符的转义情况
+
+* 请熟知yml格式，参考源码中[application.yml](https://github.com/Strelizia02/AngelinaFrame/blob/master/src/main/resources/application.yml)
+
+### 1.1.1 Spring配置
+
+* server.port: 8086 项目启动端口，用于web接口的提供，和对接其他QQBot的Http接口。
+
+* spring.main.allow-bean-definition-overriding: true 允许Bean配置重复，后加载的Bean会覆盖新加载的，开启后用来覆盖一些配置Bean
+
+### 1.1.2 AngelinaFrame配置
+
+* userConfig.botNames Bot的名称，考虑到Bot可能存在多个昵称的情况，请使用空格进行分割
+
+* userConfig.qqList Bot的账号池，多个账号用空格分割
+
+* userConfig.pwList 明文存储账号密码
+
+* scheduled.xxxJob xxxjob定时任务的[Cron表达式](https://cron.qqe2.com/)
+
 ## 1.2 项目启动
-## 1.3 业务逻辑
+
+* java -jar [jarName]
+
 ## 1.4 Mirai登录处理
+
 ### 1.4.1 滑块验证码
+
+下载[滑块助手APP](https://github.com/mzdluo123/TxCaptchaHelper/releases)输入Mirai日志输出的验证码URL，获得到反馈的token后，通过控制台输入token。
+
+注：如果你是配置成服务后台启动，需要先从前台启动一次，验证滑块后，后续启动就不用再验证滑块了。可以通过将设备信息硬编码到代码中，保证登录设备唯一。
+
 ### 1.4.2 常用设备验证
+
+气质会提示常用设备验证的URL，复制URL到现代浏览器，选择扫码验证，使用手机QQ扫码进行验证。
+
+验证成功后，控制台输入回车检查验证结果。
+
 # 2 全部API
+
 ## 2.0 消息封装Modle
+
 ### 2.0.1 接受消息封装
+
 #### 2.0.1.1 接受群消息
+
+```java
+    //登录qq
+    private Long loginQq;
+    //原文字消息
+    private String text;
+    //文字消息的第一节
+    private String keyword;
+    //文字消息的参数
+    private List<String> args = new ArrayList<>();
+    //发送人qq
+    private Long qq;
+    //发送人昵称
+    private String name;
+    //群号
+    private Long groupId;
+    //图片url集合
+    private List<String> imgUrlList = new ArrayList<>();
+    //是否被呼叫
+    private Boolean isCallMe = false;
+    //艾特了哪些人
+    private List<Long> atQQList = new ArrayList<>();
+    //发送时间戳
+    private Integer time;
+```
 #### 2.0.1.2 接受私聊消息
 #### 2.0.1.3 接受事件
 ### 2.0.2 发送消息封装
 #### 2.0.2.1 发送群消息
+
 #### 2.0.2.2 发送私聊消息
 ## 2.1 群聊API
+```java
+@AngelinaGroup(keyWords = {"哈啰", "hello"}, dHash = "****")
+```
+使用方法：
+* 因为本项目不是严格的SpringBoot项目，接口的多样性较少，因此对@Service层，不进行接口的抽象，直接写实现类。
+* 必须是@Service层的方法，所属Class必须被@Service修饰
+* 参数分为keyWords和dHash，两个参数类型均为字符串数组，keyWords为必填。dHash为非必填。
+
+业务方法要求：
+
+ * 参数必须是MessageInfo
+
+ * 返回类型必须是ReplayInfo
+
+**keyWords**触发关键词
+
+ * KeyWords全局唯一不可重复。
+
+ * 比如示例中，Bot名为洁哥，在群聊中发送【洁哥哈啰】或【洁哥hello】即可触发该方法。
+
+**dHash**触发图片特征值
+
+ * dHash全局唯一不可重复
+
+ * 无需携带Bot名，消息中有且仅有一张图片无任何其他内容时，会对图片进行Dhash计算，会循环对比计算结果，触发第一个计算结果与Dhash的海明距离小于6的被注解的方法。
+
+ * Dhash为特殊触发，因为他需要循环KeySet,时间复杂度为O(n)，效率相比HashMap低，尽可能减少Dhash的使用。
+
 ## 2.2 私聊API
 ## 2.3 事件API
 ## 2.4 戳一戳
