@@ -191,6 +191,9 @@ SpringBoot配置文件的优先级：**jar同目录下的配置文件 > jar内�
 
 #### 2.0.2.2 发送私聊消息
 ## 2.1 群聊API
+
+一句话使用：下载源码，在service目录下新建一个你自己的业务service，Class上加上@Service注解，创建一个方法实现你的业务逻辑，返回类型为ReplayInfo，参数是MessageInfo，方法前加上@AngelinaGroup注解，补充KeyWords触发关键字，Over。
+
 ```java
 @AngelinaGroup(keyWords = {"哈啰", "hello"}, dHash = "****")
 ```
