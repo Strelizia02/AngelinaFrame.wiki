@@ -186,10 +186,32 @@ _**一句话使用(以群聊的回复方法为例)：下载源码 -> 在service�
     //发送时间戳
     private Integer time;
 ```
+
 #### 2.0.1.2 接受私聊消息
 #### 2.0.1.3 接受事件
 ### 2.0.2 发送消息封装
 #### 2.0.2.1 发送群消息
+
+```java
+    //登录QQ
+    private Long loginQQ;
+    //QQ
+    private Long qq;
+    //昵称
+    private String name;
+    //群号
+    private Long groupId;
+    //文字内容
+    private String replayMessage;
+    //图片内容
+    private BufferedImage replayImg;
+    //踢出群
+    private String kick;
+    //禁言
+    private Integer muted;
+    //戳一戳
+    private Boolean isNudged;
+```
 
 #### 2.0.2.2 发送私聊消息
 ## 2.1 群聊API
@@ -230,6 +252,10 @@ public class HelloWorldService {
  * 无需携带Bot名，消息中有且仅有一张图片无任何其他内容时，会对图片进行Dhash计算，会循环对比计算结果，触发第一个计算结果与Dhash的海明距离小于6的被注解的方法。
 
  * Dhash为特殊触发，因为他需要循环KeySet,时间复杂度为O(n)，效率相比HashMap低，尽可能减少Dhash的使用。
+
+
+***关于DHash如何生成：源码中提供了DHashUtil工具类，里面有一个Main函数可以用于生成网络图片的DHash值。[特征值算法DHash](https://blog.csdn.net/zhaoidong/article/details/101194265)
+
 
 ## 2.2 私聊API
 ## 2.3 事件API
