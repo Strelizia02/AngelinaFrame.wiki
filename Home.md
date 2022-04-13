@@ -186,7 +186,7 @@ _**一句话使用(以群聊的回复方法为例)：下载源码 -> 在service�
 
 ***
 
-## 2.1 群聊API
+## 2.1 群聊注解
 
 ```java
 @Service
@@ -239,8 +239,8 @@ DHash如何生成：源码中提供了DHashUtil工具类的main函数可以用�
 [特征值算法DHash](https://blog.csdn.net/zhaoidong/article/details/101194265)
 
 
-## 2.2 私聊API
-## 2.3 事件API
+## 2.2 私聊注解
+## 2.3 事件注解
 ## 2.4 戳一戳
 
 ## 2.5 消息封装Modle
