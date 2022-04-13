@@ -186,64 +186,6 @@ _**一句话使用(以群聊的回复方法为例)：下载源码 -> 在service�
 
 ***
 
-## 2.0 消息封装Modle
-
-### 2.0.1 接受消息封装
-
-#### 2.0.1.1 接受群消息
-
-```java
-    //登录qq
-    private Long loginQq;
-    //原文字消息
-    private String text;
-    //文字消息的第一节
-    private String keyword;
-    //文字消息的参数
-    private List<String> args = new ArrayList<>();
-    //发送人qq
-    private Long qq;
-    //发送人昵称
-    private String name;
-    //群号
-    private Long groupId;
-    //图片url集合
-    private List<String> imgUrlList = new ArrayList<>();
-    //是否被呼叫
-    private Boolean isCallMe = false;
-    //艾特了哪些人
-    private List<Long> atQQList = new ArrayList<>();
-    //发送时间戳
-    private Integer time;
-```
-
-#### 2.0.1.2 接受私聊消息
-#### 2.0.1.3 接受事件
-### 2.0.2 发送消息封装
-#### 2.0.2.1 发送群消息
-
-```java
-    //登录QQ
-    private Long loginQQ;
-    //QQ
-    private Long qq;
-    //昵称
-    private String name;
-    //群号
-    private Long groupId;
-    //文字内容
-    private String replayMessage;
-    //图片内容
-    private BufferedImage replayImg;
-    //踢出群
-    private String kick;
-    //禁言
-    private Integer muted;
-    //戳一戳
-    private Boolean isNudged;
-```
-
-#### 2.0.2.2 发送私聊消息
 ## 2.1 群聊API
 
 ```java
@@ -300,3 +242,62 @@ DHash如何生成：源码中提供了DHashUtil工具类的main函数可以用�
 ## 2.2 私聊API
 ## 2.3 事件API
 ## 2.4 戳一戳
+
+## 2.5 消息封装Modle
+
+### 2.5.1 接受消息封装
+
+#### 2.5.1.1 接受群消息
+
+```java
+    //登录qq
+    private Long loginQq;
+    //原文字消息
+    private String text;
+    //文字消息的第一节
+    private String keyword;
+    //文字消息的参数
+    private List<String> args = new ArrayList<>();
+    //发送人qq
+    private Long qq;
+    //发送人昵称
+    private String name;
+    //群号
+    private Long groupId;
+    //图片url集合
+    private List<String> imgUrlList = new ArrayList<>();
+    //是否被呼叫
+    private Boolean isCallMe = false;
+    //艾特了哪些人
+    private List<Long> atQQList = new ArrayList<>();
+    //发送时间戳
+    private Integer time;
+```
+
+#### 2.5.1.2 接受私聊消息
+#### 2.5.1.3 接受事件
+### 2.5.2 发送消息封装
+#### 2.5.2.1 发送群消息
+
+```java
+    //登录QQ
+    private Long loginQQ;
+    //QQ
+    private Long qq;
+    //昵称
+    private String name;
+    //群号
+    private Long groupId;
+    //文字内容
+    private String replayMessage;
+    //图片内容
+    private BufferedImage replayImg;
+    //踢出群
+    private String kick;
+    //禁言
+    private Integer muted;
+    //戳一戳
+    private Boolean isNudged;
+```
+
+#### 2.5.2.2 发送私聊消息
