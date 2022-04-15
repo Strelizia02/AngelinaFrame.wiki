@@ -247,8 +247,6 @@ DHash如何生成：源码中提供了DHashUtil工具类的main函数可以用�
 
 ### 2.5.1 接受消息封装
 
-#### 2.5.1.1 接受群消息
-
 ```java
     //登录qq
     private Long loginQq;
@@ -266,38 +264,49 @@ DHash如何生成：源码中提供了DHashUtil工具类的main函数可以用�
     private Long groupId;
     //图片url集合
     private List<String> imgUrlList = new ArrayList<>();
+    //图片类型集合
+    private List<ImageType> imgTypeList = new ArrayList<>();
     //是否被呼叫
     private Boolean isCallMe = false;
     //艾特了哪些人
     private List<Long> atQQList = new ArrayList<>();
     //发送时间戳
     private Integer time;
+    //消息缩略字符串
+    private String eventString;
 ```
 
-#### 2.5.1.2 接受私聊消息
-#### 2.5.1.3 接受事件
 ### 2.5.2 发送消息封装
-#### 2.5.2.1 发送群消息
 
 ```java
-    //登录QQ
-    private Long loginQQ;
-    //QQ
-    private Long qq;
+//登录QQ
+    Long loginQQ;
+    //qq
+    Long qq;
     //昵称
-    private String name;
+    String name;
     //群号
-    private Long groupId;
+    Long groupId;
     //文字内容
-    private String replayMessage;
+    String replayMessage;
     //图片内容
-    private BufferedImage replayImg;
+    List<BufferedImage> replayImg = new ArrayList<>();
     //踢出群
-    private String kick;
+    String kick;
     //禁言
-    private Integer muted;
+    Integer muted;
     //戳一戳
-    private Boolean isNudged;
+    Boolean isNudged = false;
 ```
 
-#### 2.5.2.2 发送私聊消息
+#### 2.5.3 接受事件
+
+```java
+//自动接收事件只支持这四个，其余事件请自行编写
+public enum EventEnum {
+    GroupRecall,
+    NudgeEvent,
+    MemberJoinEvent,
+    MemberLeaveEvent
+}
+```
