@@ -190,6 +190,21 @@ _**一句话使用(以群聊的回复方法为例)：下载源码 -> 在service�
 
 ***
 
+API使用要求：
+
+* 因为本项目不是严格的SpringBoot项目，接口的多样性较少，因此对@Service层，不进行接口的抽象，直接写实现类。
+* 必须是@Service层的方法，所属Class必须被@Service修饰。
+* 主要参数为keyWords、EventEnum和dHash，keyWords和dHash两个参数类型均为字符串数组，keyWords和EventEnum为必填。dHash为非必填。
+* @Service类内部不可包含任何AOP切面，否则会导致@AngelinaGroup注入失败。
+
+业务方法要求：
+
+* 参数必须是MessageInfo
+
+* 返回类型必须是ReplayInfo
+
+***
+
 ## 2.1 群聊注解
 
 ```java
@@ -205,34 +220,21 @@ public class HelloWorldService {
 }
 ```
 
-使用方法：
-* 因为本项目不是严格的SpringBoot项目，接口的多样性较少，因此对@Service层，不进行接口的抽象，直接写实现类。
-* 必须是@Service层的方法，所属Class必须被@Service修饰
-* 参数分为keyWords和dHash，两个参数类型均为字符串数组，keyWords为必填。dHash为非必填。
-
-业务方法要求：
-
- * 参数必须是MessageInfo
-
- * 返回类型必须是ReplayInfo
-
-***
-
 **keyWords**触发关键词
 
- * KeyWords全局唯一不可重复。
+* KeyWords在群聊方法中全局唯一不可重复。
 
- * 比如示例中，Bot名为洁哥，在群聊中发送【洁哥哈啰】或【洁哥hello】即可触发该方法。
+* 比如示例中，Bot名为洁哥，在群聊中发送【洁哥哈啰】或【洁哥hello】即可触发该方法。
 
 ***
 
 **dHash**触发图片特征值
 
- * dHash全局唯一不可重复
+* dHash全局唯一不可重复
 
- * 无需携带Bot名，消息中有且仅有一张图片无任何其他内容时，会对图片进行Dhash计算，会循环对比计算结果，触发第一个计算结果与Dhash的海明距离小于6的被注解的方法。
+* 无需携带Bot名，消息中有且仅有一张图片无任何其他内容时，会对图片进行Dhash计算，会循环对比计算结果，触发第一个计算结果与Dhash的海明距离小于6的被注解的方法。
 
- * Dhash为特殊触发，因为他需要循环KeySet,时间复杂度为O(n)，效率相比HashMap低，尽可能减少Dhash的使用。
+* Dhash为特殊触发，因为他需要循环KeySet,时间复杂度为O(n)，效率相比HashMap低，尽可能减少Dhash的使用。
 
 ***
 
@@ -240,11 +242,64 @@ DHash如何生成：源码中提供了DHashUtil工具类的main函数可以用�
 
 ***
 
-[特征值算法DHash](https://blog.csdn.net/zhaoidong/article/details/101194265)
+[图片特征值算法DHash](https://blog.csdn.net/zhaoidong/article/details/101194265)
 
 
 ## 2.2 私聊注解
+
+```java
+@Service
+public class HelloWorldService {
+
+    @AngelinaFriend(keyWords = {"哈啰", "hello"})
+    public ReplayInfo helloWorld(MessageInfo messageInfo) {
+        ReplayInfo replayInfo = new ReplayInfo();
+        replayInfo.setReplayMessage("Hello World！");
+        return replayInfo;
+    }
+}
+```
+
+**keyWords**触发关键词
+
+* KeyWords在私聊方法中全局唯一不可重复。
+
+* 例如示例中，当接收到私聊消息【hello】或【哈啰】时，触发该方法。
+
+***
+
 ## 2.3 事件注解
+
+```java
+@Service
+public class HelloWorldService {
+
+    @AngelinaEvent (event= EventEnum.GroupRecall)
+    public ReplayInfo helloWorld(MessageInfo messageInfo) {
+        ReplayInfo replayInfo = new ReplayInfo();
+        replayInfo.setReplayMessage("Hello World！");
+        return replayInfo;
+    }
+}
+```
+
+**event**触发事件
+
+* 目前仅支持四种事件，其余事件不可通过框架自动化注入，请自行编写Listener逻辑
+
+* 例如示例中，当接收到消息撤回事件时，会触发该方法。
+
+***
+
+| 枚举值  |  事件描述 |
+| :------------: | :------------: |
+|  NudgeEvent | 戳一戳  |
+|  MemberJoinEvent | 某人进群  |
+| MemberLeaveEvent  | 某人退群  |
+| GroupRecall  | 某人撤回  |
+
+***
+
 ## 2.4 戳一戳
 
 ## 2.5 消息封装Modle
