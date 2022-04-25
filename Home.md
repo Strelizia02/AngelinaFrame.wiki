@@ -346,12 +346,18 @@ public class HelloWorldService {
     private Integer time;
     //消息缩略字符串
     private String eventString;
+    //接收到的事件
+    private EventEnum event;
+    //是否要发送消息
+    private Boolean isReplay = true;
+    //用户权限
+    private MemberPermission userAdmin;
 ```
 
 ### 2.5.2 发送消息封装
 
 ```java
-//登录QQ
+    //登录QQ
     Long loginQQ;
     //qq
     Long qq;
@@ -362,23 +368,58 @@ public class HelloWorldService {
     //文字内容
     String replayMessage;
     //图片内容
-    List<BufferedImage> replayImg = new ArrayList<>();
+    List<InputStream> replayImg = new ArrayList<>();
     //踢出群
     String kick;
     //禁言
     Integer muted;
     //戳一戳
     Boolean isNudged = false;
+
+    /**
+     * 以BufferImage格式插入图片
+     * @param bufferedImage 图片BufferedImage
+     */
+    public void setReplayImg(BufferedImage bufferedImage) {
+        ByteArrayOutputStream os = new ByteArrayOutputStream();
+        try {
+            ImageIO.write(bufferedImage, "jpg", os);
+            replayImg.add(new ByteArrayInputStream(os.toByteArray()));
+        } catch (IOException e) {
+            log.error("BufferImage读取IO流失败");
+        }
+    }
+
+    /**
+     * 以文件格式插入图片
+     * @param file 文件File
+     */
+    public void setReplayImg(File file) {
+        try {
+            replayImg.add(new FileInputStream(file));
+        } catch (IOException e) {
+            log.error("File读取IO流失败");
+        }
+    }
 ```
 
 #### 2.5.3 接受事件
 
 ```java
-//自动接收事件只支持这四个，其余事件请自行编写
-public enum EventEnum {
-    GroupRecall,
-    NudgeEvent,
-    MemberJoinEvent,
-    MemberLeaveEvent
-}
+    //自动接收事件只支持这四个，其余事件请自行编写
+    GroupRecall("群撤回消息"),
+    NudgeEvent("戳一戳"),
+    MemberJoinEvent("有新成员入群"),
+    MemberLeaveEvent("有成员退群");
+
+    private final String eventName;
+
+    EventEnum(String eventName) {
+        this.eventName = eventName;
+    }
+
+    @Override
+    public String toString() {
+        return eventName;
+    }
 ```
