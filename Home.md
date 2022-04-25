@@ -315,8 +315,6 @@ public class HelloWorldService {
 
 ***
 
-## 2.4 戳一戳
-
 ## 2.5 消息封装Modle
 
 ### 2.5.1 接受消息封装
