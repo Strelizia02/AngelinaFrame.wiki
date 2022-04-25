@@ -122,7 +122,7 @@ Bot1：早安，Bot2
 
 ***
 
-# 1 启动方式
+# 1 启动配置
 
 ## 1.1 配置文件
 
@@ -160,29 +160,44 @@ SpringBoot配置文件的优先级：**jar同目录下的配置文件 > jar内�
 
 * scheduled.xxxJob xxxjob定时任务的[Cron表达式](https://cron.qqe2.com/)
 
-## 1.2 项目启动
+## 1.2 Mirai登录处理
 
-* java -jar [jarName]
-
-## 1.4 Mirai登录处理
-
-### 1.4.1 滑块验证码
+### 1.2.1 滑块验证码
 
 下载[滑块助手APP](https://github.com/mzdluo123/TxCaptchaHelper/releases)输入Mirai日志输出的验证码URL，获得到反馈的token后，通过控制台输入token。
 
 注：如果你是配置成服务后台启动，需要先从前台启动一次，验证滑块后，后续启动就不用再验证滑块了。可以通过将设备信息硬编码到代码中，保证登录设备唯一。
 
-### 1.4.2 常用设备验证
+### 1.2.2 常用设备验证
 
 日志会提示常用设备验证的URL，复制URL到现代浏览器，选择扫码验证，使用手机QQ扫码进行验证。
 
 验证成功后，控制台输入回车检查验证结果。
 
+### 1.2.3 登录环境异常
+
+通过打开/关闭设备锁有可能解决，需要具体问题具体分析，目前没有完美的解决方法。
+
 # 2 全部API
 
 ***
 
-_**一句话使用(以群聊的回复方法为例)：下载源码 -> 在service目录下新建一个你自己的业务XxxService.java -> Class加上@Service注解 -> 创建一个xxx方法实现你的业务逻辑 -> xxx方法返回类型为ReplayInfo，参数是MessageInfo -> xxx方法前加上@AngelinaGroup注解 -> 补充KeyWords触发关键字 -> Over。**_
+_**一句话使用(以群聊的回复方法为例)：依赖AngelinaFrame的Maven -> 在service目录下新建一个你自己的业务XxxService.java -> Class加上@Service注解 -> 创建一个xxx方法实现你的业务逻辑 -> xxx方法返回类型为ReplayInfo，参数是MessageInfo -> xxx方法前加上@AngelinaGroup注解 -> 补充KeyWords触发关键字 -> 为你的项目添加启动类 -> start -> Over。**_
+
+启动类示例
+
+```java
+//"com.example.xxx"是你的项目包名，scanBasePackages 必须包含AngelinaFrame的包名和你的包名。
+@SpringBootApplication(scanBasePackages = {"top.angelinaBot.dao", "com.example.xxx"})
+@EnableSwagger2
+@EnableScheduling
+@EnableAsync
+public class AngelinaApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(AngelinaApplication.class, args);
+    }
+}
+```
 
 ***
 
