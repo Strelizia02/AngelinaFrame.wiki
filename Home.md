@@ -358,23 +358,23 @@ public class HelloWorldService {
 
 ```java
     //登录QQ
-    Long loginQQ;
+    private Long loginQQ;
     //qq
-    Long qq;
+    private Long qq;
     //昵称
-    String name;
+    private String name;
     //群号
-    Long groupId;
+    private Long groupId;
     //文字内容
-    String replayMessage;
+    private String replayMessage;
     //图片内容
-    List<InputStream> replayImg = new ArrayList<>();
+    private List<InputStream> replayImg = new ArrayList<>();
     //踢出群
-    String kick;
+    private String kick;
     //禁言
-    Integer muted;
+    private Integer muted;
     //戳一戳
-    Boolean isNudged = false;
+    private Boolean isNudged = false;
 
     /**
      * 以BufferImage格式插入图片
@@ -403,7 +403,7 @@ public class HelloWorldService {
     }
 ```
 
-#### 2.5.3 接受事件
+### 2.5.3 接受事件消息封装
 
 ```java
     //自动接收事件只支持这四个，其余事件请自行编写
