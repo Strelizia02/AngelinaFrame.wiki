@@ -3,40 +3,18 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class Main {
-    private final static Object lock = new Object();
-
     public static void main(String[] args) throws InterruptedException {
-        Listener listener1 = event -> {
-            if (event.equals("aaa")) {
-                System.out.println("listen1 " + event);
-                return event;
+        sendMessage();
+        Event event = EventSource.waiter(message -> {
+            if (message.getText.equals("aaa")) {
+                System.out.println("listen1 " + message);
+                return message;
             } else {
                 return null;
             }
-        };
-        Thread t = new Thread(){
-            @Override
-            public void run() {
-                try {
-                    Thread.sleep(2000);
-                    System.out.println("发送bbb");
-                    EventSource.getInstance().handle("bbb");
-                    Thread.sleep(2000);
-                    System.out.println("发送aaa");
-                    EventSource.getInstance().handle("aaa");
-                } catch (InterruptedException e) {
-                    e.printStackTrace();
-                }
-
-                super.run();
-            }
-        };
-        EventSource.getInstance().registerEventListener(listener1, lock);
-        t.start();
-        synchronized (lock) {
-            System.out.println("线程等待");
-            lock.wait();
-        }
+        });
+        System.out.println("线程结束");
+        System.out.println(event.getReplay());
     }
 }
 
@@ -57,22 +35,33 @@ class EventSource {
         return instance;
     }
 
-    public Map<Listener, Object> listenerSet = new HashMap<>();
+    public Map<Listener, Event> listenerSet = new HashMap<>();
 
-    public void registerEventListener(Listener listener, Object o) {
+    public static Event waiter(Listener listener) throws InterruptedException {
+        Event o = new Event();
+        EventSource.getInstance().registerEventListener(listener, o);
+        synchronized (o.getLock()) {
+            System.out.println("线程等待");
+            o.getLock().wait();
+        }
+        return o;
+    }
+
+    public void registerEventListener(Listener listener, Event o) {
         if (listener != null) {
             listenerSet.put(listener, o);
         }
     }
 
-    public void handle(String message) {
+    public void handle(MessageInfo message) {
         for (Listener l: listenerSet.keySet()) {
-            String callback = l.callback(message);
+            ReplayInfo callback = l.callback(message);
             if (callback != null) {
-                Object lock = listenerSet.get(l);
-                synchronized (lock) {
+                Event event = listenerSet.get(l);
+                synchronized (event.getLock()) {
                     System.out.println("唤起线程");
-                    lock.notify();
+                    event.setReplay(callback);
+                    event.getLock().notify();
                 }
                 listenerSet.remove(l);
             }
@@ -81,6 +70,27 @@ class EventSource {
 }
 
 interface Listener {
-    String callback(String message);
+    ReplayInfo callback(MessageInfo message);
+}
+
+class Event {
+    private Object lock = new Object();
+    private ReplayInfo replay;
+
+    public Object getLock() {
+        return lock;
+    }
+
+    public void setLock(Object lock) {
+        this.lock = lock;
+    }
+
+    public ReplayInfo getReplay() {
+        return replay;
+    }
+
+    public void setReplay(ReplayInfo replay) {
+        this.replay = replay;
+    }
 }
 ```
