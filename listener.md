@@ -1,24 +1,24 @@
 ```java
-    public static void main(String[] args) {
-        EventSource source = EventSource.getInstance();
-        
+   import java.util.HashMap;
+import java.util.Map;
+
+public class Main {
+    public static void main(String[] args) throws InterruptedException {
+        Object lock = new Object();
         Listener listener1 = event -> {
-            if (event.equals("aaa"))
-            System.out.println("listen1 " + event);
-        };
-        
-        source.registerEventListener(listener1);
-        Listener listener2 = event -> {
-            if (event.equals("bbb")) {
-                System.out.println("listen2 " + event);
+            if (event.equals("aaa")) {
+                System.out.println("listen1 " + event);
+                return event;
+            } else {
+                return null;
             }
         };
-        
-        source.registerEventListener(listener2);
-        source.handle("aaa");
-        source.handle("bbb");
-        source.deregisterEventListener(listener1);
-        source.handle("aaa");
+        synchronized (lock) {
+            lock.wait();
+            EventSource.getInstance().handle("aaa");
+        }
+
+        EventSource.getInstance().registerEventListener(listener1, lock);
     }
 }
 
@@ -39,29 +39,27 @@ class EventSource {
         return instance;
     }
 
-    public Set<Listener> listenerSet = new HashSet<>();
+    public Map<Listener, Object> listenerSet = new HashMap<>();
 
-    public void registerEventListener(Listener listener) {
+    public void registerEventListener(Listener listener, Object o) {
         if (listener != null) {
-            listenerSet.add(listener);
+            listenerSet.put(listener, o);
         }
     }
 
     public void handle(String message) {
-        for (Listener l: listenerSet) {
-            l.callback(message);
-        }
-    }
-
-    public void deregisterEventListener(Listener listener) {
-        if (listener != null) {
-            listenerSet.remove(listener);
+        for (Listener l: listenerSet.keySet()) {
+            String callback = l.callback(message);
+            if (callback != null) {
+                listenerSet.get(l).notify();
+                listenerSet.remove(l);
+            }
         }
     }
 }
 
 interface Listener {
-    void callback(String message);
+    String callback(String message);
 }
 
 ```
